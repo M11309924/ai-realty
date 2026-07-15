@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>案源雷達 LeadRadar｜合法開發，先知先簽。</title>
+<style>
+  :root {
+    --bg: #0d1421;
+    --bg-alt: #111c2e;
+    --card: #16233a;
+    --card-border: #24354f;
+    --accent: #2dd4a7;
+    --accent-dark: #1fae88;
+    --accent-soft: rgba(45, 212, 167, 0.12);
+    --text: #e8eef7;
+    --text-dim: #9fb0c7;
+    --danger: #f0705a;
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ===== Header ===== */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13, 20, 33, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.02em;
+  }
+  .logo svg { flex-shrink: 0; }
+  .logo .en { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+  .nav-links { display: flex; align-items: center; gap: 22px; }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.92rem;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent);
+    color: #06251c !important;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .nav-cta:hover { background: var(--accent-dark); }
+  @media (max-width: 760px) {
+    .nav-links a:not(.nav-cta) { display: none; }
+  }
+
+  /* ===== Buttons ===== */
+  .btn {
+    display: inline-block;
+    padding: 14px 30px;
+    border-radius: 999px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s, background 0.2s, border-color 0.2s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    background: var(--accent);
+    color: #06251c;
+    box-shadow: 0 6px 24px rgba(45, 212, 167, 0.35);
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1.5px solid var(--card-border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== Hero ===== */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 96px 0 88px;
+    text-align: center;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% -10%, rgba(45, 212, 167, 0.16), transparent),
+      var(--bg);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(45, 212, 167, 0.35);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 28px;
+    letter-spacing: 0.06em;
+  }
+  .hero h1 {
+    font-size: clamp(1.7rem, 4.6vw, 3rem);
+    line-height: 1.35;
+    font-weight: 800;
+    margin-bottom: 24px;
+  }
+  .hero h1 .highlight { color: var(--accent); }
+  .hero p.sub {
+    max-width: 760px;
+    margin: 0 auto 40px;
+    color: var(--text-dim);
+    font-size: clamp(0.98rem, 2vw, 1.12rem);
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ===== Sections ===== */
+  section { padding: 84px 0; }
+  section.alt { background: var(--bg-alt); }
+  .section-title {
+    text-align: center;
+    font-size: clamp(1.4rem, 3.4vw, 2rem);
+    font-weight: 800;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+  .section-lead {
+    text-align: center;
+    color: var(--text-dim);
+    max-width: 700px;
+    margin: 0 auto 52px;
+  }
+
+  /* ===== Cards ===== */
+  .grid {
+    display: grid;
+    gap: 22px;
+  }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 30px 28px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .card .icon {
+    font-size: 1.9rem;
+    margin-bottom: 14px;
+    display: block;
+  }
+  .card h3 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .card p { color: var(--text-dim); font-size: 0.95rem; }
+
+  .pain .card { border-left: 4px solid var(--danger); }
+  .pain .card:hover { border-color: var(--danger); }
+  .pain .card h3 { color: #ffd9d1; }
+
+  .features .card h3 { color: var(--accent); }
+  .feature-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 2px 10px;
+    margin-bottom: 12px;
+  }
+
+  /* ===== Compliance ===== */
+  .compliance-quote {
+    text-align: center;
+    font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 auto 18px;
+    max-width: 760px;
+  }
+  .compliance-intro {
+    text-align: center;
+    color: var(--text-dim);
+    max-width: 720px;
+    margin: 0 auto 48px;
+  }
+  .compliance-list {
+    list-style: none;
+    max-width: 820px;
+    margin: 0 auto 40px;
+    display: grid;
+    gap: 18px;
+  }
+  .compliance-list li {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 22px 26px 22px 60px;
+    position: relative;
+    color: var(--text-dim);
+  }
+  .compliance-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 22px;
+    top: 22px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+  }
+  .compliance-list li strong { color: var(--text); display: block; margin-bottom: 4px; }
+  .compliance-punch {
+    text-align: center;
+    font-size: 1.08rem;
+    font-weight: 700;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 28px;
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+  }
+
+  /* ===== Pricing ===== */
+  .pricing .card { display: flex; flex-direction: column; text-align: center; }
+  .pricing .plan-name {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .pricing .plan-for {
+    color: var(--accent);
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .pricing .plan-desc { color: var(--text-dim); font-size: 0.95rem; flex-grow: 1; margin-bottom: 24px; }
+  .pricing .featured {
+    border-color: var(--accent);
+    box-shadow: 0 0 40px rgba(45, 212, 167, 0.12);
+    position: relative;
+  }
+  .pricing .featured::before {
+    content: "店東首選";
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: #06251c;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 16px;
+    border-radius: 999px;
+  }
+  .pricing-note {
+    text-align: center;
+    color: var(--text-dim);
+    max-width: 680px;
+    margin: 44px auto 0;
+    font-size: 0.95rem;
+    border-left: 3px solid var(--accent);
+    padding: 6px 20px;
+    text-align: left;
+  }
+
+  /* ===== Final CTA ===== */
+  .final-cta {
+    text-align: center;
+    background:
+      radial-gradient(ellipse 60% 70% at 50% 110%, rgba(45, 212, 167, 0.18), transparent),
+      var(--bg-alt);
+  }
+  .final-cta h2 {
+    font-size: clamp(1.4rem, 3.6vw, 2.1rem);
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+  .final-cta h2 .highlight { color: var(--accent); }
+  .final-cta p {
+    color: var(--text-dim);
+    max-width: 640px;
+    margin: 0 auto 40px;
+  }
+
+  /* ===== Footer ===== */
+  footer {
+    border-top: 1px solid var(--card-border);
+    padding: 32px 0;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+  footer .slogan { color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+
+  @media (max-width: 600px) {
+    section { padding: 60px 0; }
+    .hero { padding: 68px 0 64px; }
+    .btn { width: 100%; text-align: center; }
+    .hero-ctas { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="14" cy="14" r="12" stroke="#2dd4a7" stroke-width="2"/>
+        <circle cx="14" cy="14" r="7" stroke="#2dd4a7" stroke-width="1.5" opacity="0.5"/>
+        <line x1="14" y1="14" x2="21" y2="6" stroke="#2dd4a7" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="14" r="2" fill="#2dd4a7"/>
+      </svg>
+      <span>案源雷達 <span class="en">LeadRadar</span></span>
+    </div>
+    <nav class="nav-links">
+      <a href="#pain">痛點</a>
+      <a href="#features">功能</a>
+      <a href="#compliance">合規</a>
+      <a href="#pricing">方案</a>
+      <a href="#cta" class="nav-cta">預約示範</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">合法開發，先知先簽。</div>
+      <h1>
+        掃街十年，不如雷達一秒。<br>
+        <span class="highlight">台灣第一套 100% 合法合規的委售線索引擎。</span>
+      </h1>
+      <p class="sub">
+        案源雷達用實價登錄等公開資料＋AI 意向評分，幫你找出「哪個社區、哪類物件最可能委售」；再用屋主主動留資料的估價落地頁，讓委託自己走進店裡。不買名單、不碰個資、不用賭上前科。
+      </p>
+      <div class="hero-ctas">
+        <a href="#" class="btn btn-primary">免費預約店東示範</a>
+        <a href="#" class="btn btn-secondary">先看 3 分鐘產品介紹</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 痛點區 -->
+  <section id="pain" class="pain alt">
+    <div class="container">
+      <h2 class="section-title">這些事，你是不是每天都在忍？</h2>
+      <div class="grid grid-2">
+        <article class="card">
+          <span class="icon">🚶</span>
+          <h3>掃街、駐點、發 DM——體力戰打到底，委託卻越來越少。</h3>
+          <p>量縮寒冬，看屋的人變少、要賣的屋主更難找。靠雙腳跑出來的開發，時間成本一年比一年高，命中率卻沒人算得出來。</p>
+        </article>
+        <article class="card">
+          <span class="icon">⚠️</span>
+          <h3>名單哪裡來？買來的那種，遲早出事。</h3>
+          <p>小白機、來路不明的屋主名單，已經有同業被查辦、被判刑——連買名單的房仲都跑不掉，個資法民事賠償上限高達 2 億元。店裡有人用，店東也有連帶風險。你敢賭嗎？</p>
+        </article>
+        <article class="card">
+          <span class="icon">🚪</span>
+          <h3>業務一走，客戶跟著走。</h3>
+          <p>十幾年累積的屋主關係，全記在業務自己的手機和筆記本裡。人員一流動，整個商圈的客戶資產跟著搬家，店東等於每年重新開店。</p>
+        </article>
+        <article class="card">
+          <span class="icon">🌙</span>
+          <h3>做一份給屋主看的行情報告，要耗掉一個晚上。</h3>
+          <p>實價登錄自己查、Excel 自己拉、簡報自己排——專業形象是拚出來的，但拚在這種雜事上，太不划算。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能／價值區 -->
+  <section id="features" class="features">
+    <div class="container">
+      <h2 class="section-title">案源雷達，把「開發」變成一門科學。</h2>
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="feature-tag">01</span>
+          <h3>AI 委售意向評分——把時間花在會成交的地方</h3>
+          <p>以實價登錄的換手率與持有年期、屋齡、租售刊登歷史、都更危老範圍等公開訊號，AI 對你商圈內的社區與物件做「委售可能性排序」。打開地圖，哪個社區該深耕、哪棟該優先拜訪，一目了然。開發不再靠運氣，靠訊號。</p>
+        </article>
+        <article class="card">
+          <span class="feature-tag">02</span>
+          <h3>屋主 opt-in 估價落地頁——讓屋主主動找上你</h3>
+          <p>你的專屬「免費線上估價」頁面：QR code 放派報、連結放 LINE 和社群，屋主想知道自家值多少錢，自己留下聯絡方式換報告。這是取得屋主聯絡權唯一的正道——屋主同意、留有紀錄，開發信不再進垃圾桶，而是屋主等你回覆。</p>
+        </article>
+        <article class="card">
+          <span class="feature-tag">03</span>
+          <h3>開發 CRM＋LINE 整合——每一條線索都有下一步</h3>
+          <p>每個社區、每筆線索的接觸歷程完整記錄；到期一般約自動追蹤、回訪任務準時提醒，直接串接 LINE 官方帳號——在房仲對客溝通的主場景上經營關係。從第一次接觸到簽下委託，整條路都有系統帶著走。</p>
+        </article>
+        <article class="card">
+          <span class="feature-tag">04</span>
+          <h3>一鍵行情報告——十秒鐘，端出專業</h3>
+          <p>選定社區，一鍵產出屋主看得懂的精美行情／估價報告，附實價登錄資料出處。拜訪帶一份、LINE 傳一份，讓屋主記住的不是「又一個房仲」，而是「這位最專業」。</p>
+        </article>
+        <article class="card">
+          <span class="feature-tag">05</span>
+          <h3>客戶資產留在店裡（店版）——人會走，客戶不會</h3>
+          <p>店版 CRM 讓屋主與買方的關係資料歸屬門店：業務異動有交接、資料不落地。店東看得到全店開發活動與轉換漏斗，新人照著 SOP 上手。你經營的是一家店，不是一群各自為政的手機通訊錄。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 信任／合規區 -->
+  <section id="compliance" class="alt">
+    <div class="container">
+      <h2 class="section-title">合規不是口號，是我們的產品架構。</h2>
+      <p class="compliance-quote">不用再賭上你的前科，也不用替業務的名單擔驚受怕。</p>
+      <p class="compliance-intro">市面上「見效快」的名單工具，已經一套一套被檢調查辦——連使用者都被判刑、緩起訴。案源雷達從架構上就走另一條路：</p>
+      <ul class="compliance-list">
+        <li><strong>系統裡根本不存在可還原屋主身分的資料。</strong>意向評分只到「社區／物件」層級，不指向任何個人——技術上就不可能出事，而不是「小心一點就不會出事」。</li>
+        <li><strong>屋主聯絡方式只有一個入口：屋主自己同意留下。</strong>每一筆都保留同意紀錄與退出機制，開發做得堂堂正正。</li>
+        <li><strong>只用公開合法資料。</strong>實價登錄、開放地籍與建物屬性、公開刊登歷史——每一個訊號都經得起檢驗。</li>
+        <li><strong>合規文件攤開給你看。</strong>我們把資料流程與合規設計做成給店東的信任文件，你可以拿去問任何一位律師。</li>
+      </ul>
+      <p class="compliance-punch">一句話：別人的工具是風險，案源雷達的合規本身就是你的競爭力。</p>
+    </div>
+  </section>
+
+  <!-- 定價區 -->
+  <section id="pricing" class="pricing">
+    <div class="container">
+      <h2 class="section-title">低門檻上車，隨成效加值。</h2>
+      <div class="grid grid-3">
+        <article class="card featured">
+          <div class="plan-name">雷達店版</div>
+          <div class="plan-for">加盟店東</div>
+          <p class="plan-desc">月訂閱制：基本店費＋按席次計價。全店共用委售意向評分、店東管理視角、客戶資產歸屬門店。一個決策，武裝整店。</p>
+          <a href="#" class="btn btn-primary">免費預約店東示範</a>
+        </article>
+        <article class="card">
+          <div class="plan-name">雷達個人版</div>
+          <div class="plan-for">資深房仲、個人品牌房仲</div>
+          <p class="plan-desc">個人月訂閱，核心開發功能一次到位：意向評分、估價落地頁、開發 CRM、一鍵行情報告。自己刷卡，今天就開始。</p>
+          <a href="#" class="btn btn-secondary">預約示範</a>
+        </article>
+        <article class="card">
+          <div class="plan-name">免費版</div>
+          <div class="plan-for">想先試試的你</div>
+          <p class="plan-desc">每月限量行情報告＋估價落地頁基本版，0 元體驗「屋主主動留資料」的感覺。</p>
+          <a href="#" class="btn btn-secondary">免費開始</a>
+        </article>
+      </div>
+      <p class="pricing-note">訂閱制、不綁長約——量縮期我們懂你在意每一分現金流。實際方案價格請預約示範，由顧問依店規模報價。</p>
+    </div>
+  </section>
+
+  <!-- 結尾 CTA -->
+  <section id="cta" class="final-cta">
+    <div class="container">
+      <h2>
+        下一個委售的屋主，已經出現在雷達上。<br>
+        <span class="highlight">問題是——先看到的人是你，還是隔壁那家店？</span>
+      </h2>
+      <p>留下資料，我們的顧問會親自到店示範：用你商圈的真實公開數據，跑一次委售意向評分給你看。看完再決定，不看可惜。</p>
+      <div class="hero-ctas">
+        <a href="#" class="btn btn-primary">預約到店示範</a>
+        <a href="#" class="btn btn-secondary">先領一份我商圈的免費行情報告</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <p class="slogan">合法開發，先知先簽。</p>
+    <p>別人還在掃街派報，你已經知道哪個社區要委售。</p>
+    <p>© 2026 案源雷達 LeadRadar｜此頁面為內部 Demo 原型</p>
+  </div>
+</footer>
+
+</body>
+</html>
