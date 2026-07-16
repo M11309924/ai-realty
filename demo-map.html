@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>案源雷達｜師大商圈委售意向評分 Demo</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root { --bg:#0d1421; --card:#131c2e; --line:#24304a; --accent:#2dd4a7; --text:#e8eef7; --dim:#9fb0c7; }
+  * { margin:0; box-sizing:border-box; }
+  body { font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; }
+  header { padding:14px 22px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:1.15rem; color:var(--accent); }
+  header .sub { color:var(--dim); font-size:0.82rem; }
+  .wrap { flex:1; display:flex; min-height:0; }
+  #map { flex:1; }
+  aside { width:340px; overflow-y:auto; background:var(--card); border-left:1px solid var(--line); }
+  aside h2 { font-size:0.85rem; color:var(--dim); padding:14px 16px 8px; letter-spacing:0.1em; }
+  .item { padding:10px 16px; border-top:1px solid var(--line); cursor:pointer; display:flex; gap:12px; align-items:baseline; }
+  .item:hover, .item.active { background:rgba(45,212,167,0.08); }
+  .item .rk { font-weight:700; color:var(--accent); min-width:2em; font-variant-numeric:tabular-nums; }
+  .item .ad { font-size:0.9rem; }
+  .item .sc { margin-left:auto; color:var(--dim); font-size:0.8rem; font-variant-numeric:tabular-nums; }
+  .leaflet-popup-content-wrapper { background:var(--card); color:var(--text); border-radius:10px; }
+  .leaflet-popup-tip { background:var(--card); }
+  .pop h3 { font-size:0.95rem; margin-bottom:6px; color:var(--accent); }
+  .pop table { font-size:0.82rem; border-collapse:collapse; }
+  .pop td { padding:2px 8px 2px 0; color:var(--dim); }
+  .pop td:last-child { color:var(--text); font-variant-numeric:tabular-nums; }
+  .pop .note { margin-top:6px; font-size:0.72rem; color:var(--dim); }
+  footer { padding:8px 22px; border-top:1px solid var(--line); color:var(--dim); font-size:0.72rem; }
+  @media (max-width:760px) { .wrap { flex-direction:column; } aside { width:100%; height:38%; border-left:none; border-top:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>📡 案源雷達｜師大商圈委售意向評分</h1>
+  <span class="sub">Top 30 觀察名單・資料截至 2026Q2・純公開資料（實價登錄）</span>
+</header>
+<div class="wrap">
+  <div id="map"></div>
+  <aside>
+    <h2>觀 察 名 單（點擊定位）</h2>
+    <div id="list"></div>
+  </aside>
+</div>
+<footer>回測績效：Top 10% 名單命中率為隨機掃街的 3.75 倍（21 季全勝）｜評分僅到建物層級、不含任何個人資料｜內部 Demo，非對外服務</footer>
+<script>
+const DATA = [{"rank": 1, "addr": "和平東路一段177號", "lat": 25.02641, "lon": 121.53217, "score": 4.88, "n_total": 25, "n_recent8": 8, "age": 48, "last_txn": "2025Q3", "btype": "住宅大樓(11層含以上有", "precision": "exact"}, {"rank": 2, "addr": "和平東路一段50巷1弄8號", "lat": 25.02636, "lon": 121.530705, "score": 4.39, "n_total": 22, "n_recent8": 7, "age": 18, "last_txn": "2025Q4", "btype": "華廈(10層含以下有電梯", "precision": "street"}, {"rank": 3, "addr": "泰順街16巷26號", "lat": 25.025352, "lon": 121.531516, "score": 3.77, "n_total": 9, "n_recent8": 4, "age": 18, "last_txn": "2026Q2", "btype": "華廈(10層含以下有電梯", "precision": "near"}, {"rank": 4, "addr": "和平東路一段185號", "lat": 25.026341, "lon": 121.533101, "score": 2.6, "n_total": 17, "n_recent8": 4, "age": 18, "last_txn": "2025Q3", "btype": "住宅大樓(11層含以上有", "precision": "exact"}, {"rank": 5, "addr": "師大路59巷9號", "lat": 25.023915, "lon": 121.528936, "score": 2.59, "n_total": 17, "n_recent8": 3, "age": 20, "last_txn": "2025Q4", "btype": "華廈(10層含以下有電梯", "precision": "near"}, {"rank": 6, "addr": "浦城街13巷9號", "lat": 25.023761, "lon": 121.526739, "score": 2.51, "n_total": 16, "n_recent8": 3, "age": 19, "last_txn": "2026Q1", "btype": "華廈(10層含以下有電梯", "precision": "street"}, {"rank": 7, "addr": "溫州街74巷3弄1號", "lat": 25.019585, "lon": 121.53237, "score": 2.38, "n_total": 8, "n_recent8": 3, "age": 47, "last_txn": "2026Q1", "btype": "華廈(10層含以下有電梯", "precision": "near"}, {"rank": 8, "addr": "溫州街76號", "lat": 25.020365, "lon": 121.533049, "score": 2.16, "n_total": 3, "n_recent8": 3, "age": 47, "last_txn": "2026Q1", "btype": "華廈(10層含以下有電梯", "precision": "near"}, {"rank": 9, "addr": "新生南路三段54之6號", "lat": 25.020593, "lon": 121.533659, "score": 2.15, "n_total": 2, "n_recent8": 1, "age": 50, "last_txn": "2026Q2", "btype": "華廈(10層含以下有電梯", "precision": "street"}, {"rank": 10, "addr": "和平東路一段177之2號", "lat": 25.02636, "lon": 121.530705, "score": 2.11, "n_total": 5, "n_recent8": 3, "age": 48, "last_txn": "2026Q1", "btype": "住宅大樓(11層含以上有", "precision": "street"}, {"rank": 11, "addr": "泰順街40巷27號", "lat": 25.024285, "lon": 121.530067, "score": 2.09, "n_total": 2, "n_recent8": 1, "age": 49, "last_txn": "2026Q2", "btype": "公寓(5樓含以下無電梯)", "precision": "near"}, {"rank": 12, "addr": "泰順街50巷30號", "lat": 25.023982, "lon": 121.530573, "score": 2.09, "n_total": 2, "n_recent8": 1, "age": 46, "last_txn": "2026Q2", "btype": "公寓(5樓含以下無電梯)", "precision": "street"}, {"rank": 13, "addr": "溫州街16巷3之1號", "lat": 25.020422, "lon": 121.532659, "score": 2.08, "n_total": 1, "n_recent8": 1, "age": 49, "last_txn": "2026Q2", "btype": "公寓(5樓含以下無電梯)", "precision": "street"}, {"rank": 14, "addr": "和平東路一段191號", "lat": 25.026262, "lon": 121.530173, "score": 1.99, "n_total": 21, "n_recent8": 2, "age": 8, "last_txn": "2025Q4", "btype": "住宅大樓(11層含以上有", "precision": "near"}, {"rank": 15, "addr": "師大路105巷18號", "lat": 25.022337, "lon": 121.529059, "score": 1.97, "n_total": 9, "n_recent8": 3, "age": 19, "last_txn": "2025Q3", "btype": "華廈(10層含以下有電梯", "precision": "near"}, {"rank": 16, "addr": "泰順街16巷16號", "lat": 25.025352, "lon": 121.531516, "score": 1.92, "n_total": 10, "n_recent8": 3, "age": 19, "last_txn": "2025Q3", "btype": "華廈(10層含以下有電梯", "precision": "near"}, {"rank": 17, "addr": "新生南路三段2號", "lat": 25.025774, "lon": 121.534585, "score": 1.71, "n_total": 10, "n_recent8": 2, "age": 48, "last_txn": "2025Q4", "btype": "住宅大樓(11層含以上有", "precision": "exact"}, {"rank": 18, "addr": "溫州街74巷1弄12號", "lat": 25.01958, "lon": 121.532774, "score": 1.64, "n_total": 2, "n_recent8": 2, "age": 58, "last_txn": "2026Q1", "btype": "公寓(5樓含以下無電梯)", "precision": "near"}, {"rank": 19, "addr": "溫州街35號", "lat": 25.023282, "lon": 121.533222, "score": 1.62, "n_total": 13, "n_recent8": 1, "age": 1, "last_txn": "2026Q1", "btype": "住宅大樓(11層含以上有", "precision": "near"}, {"rank": 20, "addr": "溫州街33號", "lat": 25.023282, "lon": 121.533222, "score": 1.58, "n_total": 12, "n_recent8": 1, "age": 1, "last_txn": "2026Q1", "btype": "住宅大樓(11層含以上有", "precision": "near"}, {"rank": 21, "addr": "和平東路一段250號", "lat": 25.026064, "lon": 121.5325, "score": 1.55, "n_total": 42, "n_recent8": 0, "age": 4, "last_txn": "2024Q1", "btype": "住宅大樓(11層含以上有", "precision": "near"}, {"rank": 22, "addr": "和平東路一段101號", "lat": 25.026976, "lon": 121.52692, "score": 1.43, "n_total": 19, "n_recent8": 1, "age": 12, "last_txn": "2025Q4", "btype": "住宅大樓(11層含以上有", "precision": "near"}, {"rank": 23, "addr": "和平東路一段85巷12號", "lat": 25.02636, "lon": 121.530705, "score": 1.43, "n_total": 6, "n_recent8": 2, "age": 21, "last_txn": "2025Q4", "btype": "華廈(10層含以下有電梯", "precision": "street"}, {"rank": 24, "addr": "和平東路一段119巷18號", "lat": 25.02636, "lon": 121.530705, "score": 1.38, "n_total": 5, "n_recent8": 2, "age": 23, "last_txn": "2025Q4", "btype": "華廈(10層含以下有電梯", "precision": "street"}, {"rank": 25, "addr": "師大路68巷27號", "lat": 25.024158, "lon": 121.527505, "score": 1.36, "n_total": 6, "n_recent8": 2, "age": 19, "last_txn": "2025Q3", "btype": "華廈(10層含以下有電梯", "precision": "near"}, {"rank": 26, "addr": "和平東路一段59號", "lat": 25.026738, "lon": 121.524254, "score": 1.36, "n_total": 8, "n_recent8": 2, "age": 36, "last_txn": "2025Q3", "btype": "住宅大樓(11層含以上有", "precision": "near"}, {"rank": 27, "addr": "新生南路三段36之1號", "lat": 25.020593, "lon": 121.533659, "score": 1.35, "n_total": 4, "n_recent8": 1, "age": 38, "last_txn": "2026Q1", "btype": "住宅大樓(11層含以上有", "precision": "street"}, {"rank": 28, "addr": "新生南路三段70巷3號", "lat": 25.019557, "lon": 121.533363, "score": 1.35, "n_total": 4, "n_recent8": 1, "age": 41, "last_txn": "2026Q1", "btype": "華廈(10層含以下有電梯", "precision": "exact"}, {"rank": 29, "addr": "新生南路三段70巷6號", "lat": 25.019781, "lon": 121.533206, "score": 1.33, "n_total": 13, "n_recent8": 1, "age": 2, "last_txn": "2025Q4", "btype": "住宅大樓(11層含以上有", "precision": "exact"}, {"rank": 30, "addr": "浦城街6巷7號", "lat": 25.023761, "lon": 121.526739, "score": 1.32, "n_total": 7, "n_recent8": 2, "age": 3, "last_txn": "2025Q4", "btype": "華廈(10層含以下有電梯", "precision": "street"}];
+const map = L.map('map').setView([25.0245, 121.5300], 16);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19
+}).addTo(map);
+
+function color(rank) { return rank <= 10 ? '#2dd4a7' : rank <= 20 ? '#1f9f7f' : '#166f5a'; }
+const markers = {};
+DATA.forEach(p => {
+  const m = L.circleMarker([p.lat, p.lon], {
+    radius: Math.max(7, 16 - p.rank * 0.3), color: color(p.rank),
+    fillColor: color(p.rank), fillOpacity: 0.75, weight: 2
+  }).addTo(map);
+  m.bindPopup(`<div class="pop"><h3>#${p.rank} ${p.addr}</h3>
+    <table>
+    <tr><td>意向評分</td><td>${p.score}</td></tr>
+    <tr><td>近 2 年成交</td><td>${p.n_recent8} 筆</td></tr>
+    <tr><td>歷史成交</td><td>${p.n_total} 筆</td></tr>
+    <tr><td>最近成交</td><td>${p.last_txn}</td></tr>
+    <tr><td>屋齡</td><td>${p.age ?? '—'} 年</td></tr>
+    <tr><td>型態</td><td>${p.btype}</td></tr>
+    </table>
+    ${p.precision !== 'exact' ? '<div class="note">⚠ 地圖位置為同街段近似定位</div>' : ''}</div>`);
+  markers[p.rank] = m;
+});
+const list = document.getElementById('list');
+DATA.forEach(p => {
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.innerHTML = `<span class="rk">${p.rank}</span><span class="ad">${p.addr}</span><span class="sc">${p.score}</span>`;
+  el.onclick = () => {
+    map.flyTo([p.lat, p.lon], 18);
+    markers[p.rank].openPopup();
+    document.querySelectorAll('.item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+  };
+  list.appendChild(el);
+});
+</script>
+</body>
+</html>
